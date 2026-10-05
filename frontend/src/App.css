@@ -434,7 +434,11 @@ body {
 }
 
 .patient-card h1 {
+  margin: 0 0 10px;
+  text-align: center;
   color: #1e293b;
+  font-size: 32px;
+  line-height: 1.2;
 }
 
 .patient-card > p {
@@ -452,4 +456,81 @@ body {
 
 .patient-card select {
   background-color: white;
+}
+
+/* New Screening Button */
+
+.new-screening-button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  background: white;
+  color: #2563eb;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.new-screening-button:hover {
+  background: #eff6ff;
+}
+
+/* Download Screening Result Button */
+
+.download-button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.download-button:hover {
+  background: #1d4ed8;
+}
+
+/* Patient Information Summary */
+
+.patient-summary {
+  margin-bottom: 30px;
+  padding: 20px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.patient-summary h3 {
+  margin: 0 0 15px;
+  text-align: left;
+  font-size: 20px;
+  color: #1e3a8a;
+}
+
+.patient-summary-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.patient-summary-details div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.patient-summary-details span {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.patient-summary-details strong {
+  font-size: 16px;
+  color: #1e293b;
 }

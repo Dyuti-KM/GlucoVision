@@ -10,7 +10,10 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-    if (!isLoggedIn) {
+  // -------------------------
+  // Dummy Login
+  // -------------------------
+  if (!isLoggedIn) {
     return (
       <div className="login-page">
         <div className="login-card">
@@ -47,7 +50,9 @@ function App() {
     );
   }
 
-
+  // -------------------------
+  // Image Selection
+  // -------------------------
   const handleImageChange = (event) => {
     const file = event.target.files[0];
 
@@ -59,6 +64,9 @@ function App() {
     }
   };
 
+  // -------------------------
+  // Analyze Image
+  // -------------------------
   const handleAnalyze = async () => {
     if (!selectedFile) return;
 
@@ -77,13 +85,13 @@ function App() {
 
       const data = await response.json();
 
-      // Handle rejected images from the backend
+      // Handle rejected images
       if (data.status === "rejected") {
         setError(data.reason || "The image was rejected.");
         return;
       }
 
-      // Handle other API errors
+      // Handle API errors
       if (!response.ok) {
         throw new Error(data.detail || "Prediction failed.");
       }
@@ -91,19 +99,90 @@ function App() {
       // Successful prediction
       setResult(data);
     } catch (err) {
-      setError(err.message || "Unable to connect to the prediction server.");
+      setError(
+        err.message || "Unable to connect to the prediction server."
+      );
     } finally {
       setIsLoading(false);
     }
   };
 
-    if (!patientDetails) {
+  // -------------------------
+  // Download Screening Result
+  // -------------------------
+  const handleDownloadResult = () => {
+    if (!result) return;
+
+    const report = `
+GlucoVision
+AI-Assisted Diabetic Retinopathy Screening
+
+Patient Name: ${patientDetails?.name || "N/A"}
+Age: ${patientDetails?.age || "N/A"}
+Sex: ${patientDetails?.sex || "N/A"}
+
+Screening Result
+----------------
+Prediction: ${result.prediction}
+Confidence: ${Number(result.confidence).toFixed(2)}%
+
+Class Probabilities
+-------------------
+${Object.entries(result.probabilities)
+  .map(
+    ([className, probability]) =>
+      `${className}: ${Number(probability).toFixed(2)}%`
+  )
+  .join("\n")}
+
+Grad-CAM Explanation
+--------------------
+Highlighted regions indicate areas of the retinal image that contributed most strongly to the model's prediction.
+
+Medical Notice
+--------------
+This is an AI-assisted screening result and is not a medical diagnosis.
+Clinical evaluation by a qualified eye-care professional is recommended.
+`;
+
+    const blob = new Blob([report], {
+      type: "text/plain",
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `GlucoVision-${
+      patientDetails?.name || "screening"
+    }-result.txt`;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+  };
+
+  const handleNewScreening = () => {
+  setPatientDetails(null);
+  setSelectedImage(null);
+  setSelectedFile(null);
+  setResult(null);
+  setError(null);
+};
+  // -------------------------
+  // Patient Details
+  // -------------------------
+  if (!patientDetails) {
     return (
       <div className="patient-page">
         <div className="patient-card">
           <h1>Patient Details</h1>
 
-          <p>Please enter the patient's basic information before screening.</p>
+          <p>
+            Please enter the patient's basic information before screening.
+          </p>
 
           <form
             onSubmit={(event) => {
@@ -138,6 +217,7 @@ function App() {
               <option value="" disabled>
                 Select Sex
               </option>
+
               <option value="Male">Male</option>
               <option value="Female">Female</option>
               <option value="Other">Other</option>
@@ -152,6 +232,9 @@ function App() {
     );
   }
 
+  // -------------------------
+  // Main Screening Page
+  // -------------------------
   return (
     <div className="app">
       <header className="header">
@@ -160,7 +243,10 @@ function App() {
 
           <div>
             <h1>GlucoVision</h1>
-            <p>AI-Powered Diabetic Retinopathy Screening</p>
+
+            <p>
+              AI-Powered Diabetic Retinopathy Screening
+            </p>
           </div>
         </div>
       </header>
@@ -176,7 +262,29 @@ function App() {
         </section>
 
         <section className="upload-card">
-          <h3>Upload Retinal Image</h3>
+
+  <div className="patient-summary">
+    <h3>Patient Information</h3>
+
+    <div className="patient-summary-details">
+      <div>
+        <span>Name</span>
+        <strong>{patientDetails.name}</strong>
+      </div>
+
+      <div>
+        <span>Age</span>
+        <strong>{patientDetails.age}</strong>
+      </div>
+
+      <div>
+        <span>Sex</span>
+        <strong>{patientDetails.sex}</strong>
+      </div>
+    </div>
+  </div>
+
+  <h3>Upload Retinal Image</h3>
 
           <label className="upload-area">
             {selectedImage ? (
@@ -226,7 +334,8 @@ function App() {
               <h4>{result.prediction}</h4>
 
               <p>
-                Confidence: {Number(result.confidence).toFixed(2)}%
+                Confidence:{" "}
+                {Number(result.confidence).toFixed(2)}%
               </p>
 
               <h4>Class Probabilities</h4>
@@ -236,6 +345,7 @@ function App() {
                   ([className, probability]) => (
                     <li key={className}>
                       <span>{className}</span>
+
                       <span>
                         {Number(probability).toFixed(2)}%
                       </span>
@@ -248,6 +358,12 @@ function App() {
                 <div className="heatmap-section">
                   <h4>Grad-CAM Explanation</h4>
 
+                  <p>
+                    Highlighted regions indicate areas of the retinal
+                    image that contributed most strongly to the model's
+                    prediction.
+                  </p>
+
                   <img
                     src={`http://127.0.0.1:8000${result.heatmap_path}`}
                     alt="Grad-CAM heatmap showing regions that influenced the prediction"
@@ -255,6 +371,17 @@ function App() {
                   />
                 </div>
               )}
+
+              {/* Download button will use the function above */}
+              <button
+                className="download-button"
+                onClick={handleDownloadResult}
+              >
+                Download Screening Result
+              </button>
+              <button className="new-screening-button" onClick={handleNewScreening}>
+  New Screening
+</button>
             </section>
           )}
         </section>
@@ -293,9 +420,9 @@ function App() {
         <p>GlucoVision • AI-assisted screening prototype</p>
 
         <p className="disclaimer">
-          This tool is intended for screening support and research purposes
-          only. It is not a medical diagnosis and should not replace
-          evaluation by a qualified healthcare professional.
+          This is an AI-assisted screening result and is not a medical
+          diagnosis. Clinical evaluation by a qualified eye-care
+          professional is recommended.
         </p>
       </footer>
     </div>
