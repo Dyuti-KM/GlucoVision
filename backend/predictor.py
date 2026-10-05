@@ -52,7 +52,16 @@ def predict_image(image_path):
         predictions[predicted_index]
     )
 
+    probabilities = {
+        label: float(probability)
+        for label, probability in zip(
+            LABELS,
+            predictions
+        )
+    }
+
     return {
         "prediction": predicted_label,
-        "confidence": confidence
+        "confidence": confidence,
+        "probabilities": probabilities
     }
