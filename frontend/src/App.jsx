@@ -2,11 +2,50 @@ import { useState } from "react";
 import "./App.css";
 
 function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [result, setResult] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+
+    if (!isLoggedIn) {
+    return (
+      <div className="login-page">
+        <div className="login-card">
+          <div className="logo-icon">G</div>
+
+          <h1>GlucoVision</h1>
+
+          <p>AI-Powered Diabetic Retinopathy Screening</p>
+
+          <h2>Login</h2>
+
+          <input
+            type="text"
+            placeholder="Username"
+            className="login-input"
+          />
+
+          <input
+            type="password"
+            placeholder="Password"
+            className="login-input"
+          />
+
+          <button
+            className="login-button"
+            onClick={() => setIsLoggedIn(true)}
+          >
+            Login
+          </button>
+
+          <small>Demo login — any username and password will work</small>
+        </div>
+      </div>
+    );
+  }
+
 
   const handleImageChange = (event) => {
     const file = event.target.files[0];
