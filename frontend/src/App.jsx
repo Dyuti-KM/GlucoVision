@@ -3,6 +3,7 @@ import "./App.css";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [patientDetails, setPatientDetails] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [result, setResult] = useState(null);
@@ -95,6 +96,61 @@ function App() {
       setIsLoading(false);
     }
   };
+
+    if (!patientDetails) {
+    return (
+      <div className="patient-page">
+        <div className="patient-card">
+          <h1>Patient Details</h1>
+
+          <p>Please enter the patient's basic information before screening.</p>
+
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+
+              const formData = new FormData(event.target);
+
+              setPatientDetails({
+                name: formData.get("name"),
+                age: formData.get("age"),
+                sex: formData.get("sex"),
+              });
+            }}
+          >
+            <input
+              type="text"
+              name="name"
+              placeholder="Patient Name"
+              required
+            />
+
+            <input
+              type="number"
+              name="age"
+              placeholder="Age"
+              min="1"
+              max="120"
+              required
+            />
+
+            <select name="sex" required defaultValue="">
+              <option value="" disabled>
+                Select Sex
+              </option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+
+            <button type="submit">
+              Continue to Screening
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="app">

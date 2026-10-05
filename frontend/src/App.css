@@ -365,3 +365,91 @@ body {
   margin-top: 18px;
   color: #64748b;
 }
+
+/* Patient Details Page */
+
+.patient-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f4f8fb;
+}
+
+.patient-card {
+  width: 420px;
+  padding: 40px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.patient-card h1 {
+  margin: 0 0 10px;
+  text-align: center;
+}
+
+.patient-card > p {
+  margin: 0 0 25px;
+  text-align: center;
+  color: #64748b;
+}
+
+.patient-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.patient-card input,
+.patient-card select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+}
+
+.patient-card input:focus,
+.patient-card select:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.patient-card button {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.patient-card button:hover {
+  background: #1d4ed8;
+}
+
+.patient-card h1 {
+  color: #1e293b;
+}
+
+.patient-card > p {
+  color: #64748b;
+}
+
+.patient-card input,
+.patient-card select {
+  color: #1e293b;
+}
+
+.patient-card input::placeholder {
+  color: #64748b;
+}
+
+.patient-card select {
+  background-color: white;
+}
