@@ -2,16 +2,23 @@ import tensorflow as tf
 from PIL import Image
 import numpy as np
 
+
+# ============================================================
 # Load model
+# ============================================================
+
+MODEL_PATH = "model/final_model.keras"
+
 model = tf.keras.models.load_model(
-    "model/final_model.keras",
+    MODEL_PATH,
     compile=False
 )
 
-# Image path
-image_path = "test_image.png"
 
+# ============================================================
 # DR class names
+# ============================================================
+
 class_names = [
     "No Diabetic Retinopathy",
     "Mild Diabetic Retinopathy",
@@ -20,31 +27,79 @@ class_names = [
     "Proliferative Diabetic Retinopathy"
 ]
 
-# Load and prepare image
-image = Image.open(image_path).convert("RGB")
-image = image.resize((224, 224))
 
-# Convert to NumPy array
-image_array = np.array(image, dtype=np.float32)
+# ============================================================
+# Prediction function
+# ============================================================
 
-# Add batch dimension
-image_array = np.expand_dims(image_array, axis=0)
+def predict_image(image_path):
 
-# Make prediction
-prediction = model.predict(image_array, verbose=0)
+    # Load image
+    image = Image.open(image_path).convert("RGB")
 
-# Get predicted class
-predicted_class = np.argmax(prediction[0])
-confidence = np.max(prediction[0]) * 100
+    # Resize to model input size
+    image = image.resize((224, 224))
 
-# Display result
-print("\n===== GlucoVision Screening Result =====")
-print("Prediction:", class_names[predicted_class])
-print("Confidence:", f"{confidence:.2f}%")
+    # Convert to NumPy array
+    image_array = np.array(image, dtype=np.float32)
 
-print("\nAll class probabilities:")
+    # Add batch dimension
+    image_array = np.expand_dims(image_array, axis=0)
 
-for i, probability in enumerate(prediction[0]):
-    print(f"{class_names[i]}: {probability * 100:.2f}%")
+    # Make prediction
+    prediction = model.predict(
+        image_array,
+        verbose=0
+    )
 
-print("========================================")
+    # Get predicted class
+    predicted_class = int(np.argmax(prediction[0]))
+
+    # Get confidence
+    confidence = float(np.max(prediction[0]) * 100)
+
+    # Get all probabilities
+    probabilities = {}
+
+    for i, probability in enumerate(prediction[0]):
+        probabilities[class_names[i]] = float(probability * 100)
+
+    # Return results
+    return {
+        "prediction": class_names[predicted_class],
+        "confidence": confidence,
+        "probabilities": probabilities
+    }
+
+
+# ============================================================
+# Test the function
+# ============================================================
+
+if __name__ == "__main__":
+
+    image_path = "test_image.png"
+
+    result = predict_image(image_path)
+
+    print("\n===== GlucoVision Screening Result =====")
+
+    print(
+        "Prediction:",
+        result["prediction"]
+    )
+
+    print(
+        "Confidence:",
+        f"{result['confidence']:.2f}%"
+    )
+
+    print("\nAll class probabilities:")
+
+    for class_name, probability in result["probabilities"].items():
+
+        print(
+            f"{class_name}: {probability:.2f}%"
+        )
+
+    print("========================================")
