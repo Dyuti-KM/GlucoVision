@@ -1,0 +1,11 @@
+@"
+.venv/
+__pycache__/
+*.pyc
+
+model/final_model_backup.keras
+model/final_model_temp.keras
+model/.cache/
+
+test_image.*
+"@ | Set-Content .gitignore
