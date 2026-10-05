@@ -11,6 +11,15 @@ model = tf.keras.models.load_model(
 # Image path
 image_path = "test_image.png"
 
+# DR class names
+class_names = [
+    "No Diabetic Retinopathy",
+    "Mild Diabetic Retinopathy",
+    "Moderate Diabetic Retinopathy",
+    "Severe Diabetic Retinopathy",
+    "Proliferative Diabetic Retinopathy"
+]
+
 # Load and prepare image
 image = Image.open(image_path).convert("RGB")
 image = image.resize((224, 224))
@@ -28,6 +37,14 @@ prediction = model.predict(image_array, verbose=0)
 predicted_class = np.argmax(prediction[0])
 confidence = np.max(prediction[0]) * 100
 
-print("Prediction:", predicted_class)
+# Display result
+print("\n===== GlucoVision Screening Result =====")
+print("Prediction:", class_names[predicted_class])
 print("Confidence:", f"{confidence:.2f}%")
-print("All class probabilities:", prediction[0])
+
+print("\nAll class probabilities:")
+
+for i, probability in enumerate(prediction[0]):
+    print(f"{class_names[i]}: {probability * 100:.2f}%")
+
+print("========================================")
