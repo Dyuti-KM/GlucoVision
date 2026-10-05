@@ -35,14 +35,23 @@ function App() {
         body: formData,
       });
 
-      if (!response.ok) {
-        throw new Error("Prediction failed");
+      const data = await response.json();
+
+      // Handle rejected images from the backend
+      if (data.status === "rejected") {
+        setError(data.reason || "The image was rejected.");
+        return;
       }
 
-      const data = await response.json();
+      // Handle other API errors
+      if (!response.ok) {
+        throw new Error(data.detail || "Prediction failed.");
+      }
+
+      // Successful prediction
       setResult(data);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Unable to connect to the prediction server.");
     } finally {
       setIsLoading(false);
     }
@@ -111,7 +120,7 @@ function App() {
 
           {error && (
             <p className="error-message">
-              Error: {error}
+              {error}
             </p>
           )}
 
@@ -122,7 +131,7 @@ function App() {
               <h4>{result.prediction}</h4>
 
               <p>
-                Confidence: {result.confidence.toFixed(2)}%
+                Confidence: {Number(result.confidence).toFixed(2)}%
               </p>
 
               <h4>Class Probabilities</h4>
@@ -132,7 +141,9 @@ function App() {
                   ([className, probability]) => (
                     <li key={className}>
                       <span>{className}</span>
-                      <span>{probability.toFixed(2)}%</span>
+                      <span>
+                        {Number(probability).toFixed(2)}%
+                      </span>
                     </li>
                   )
                 )}
@@ -144,7 +155,7 @@ function App() {
 
                   <img
                     src={`http://127.0.0.1:8000${result.heatmap_path}`}
-                    alt="Grad-CAM heatmap"
+                    alt="Grad-CAM heatmap showing regions that influenced the prediction"
                     className="heatmap-image"
                   />
                 </div>
@@ -184,12 +195,13 @@ function App() {
       </main>
 
       <footer className="footer">
-      <p>GlucoVision • AI-assisted screening prototype</p>
-      <p className="disclaimer">
-        This tool is intended for screening support and research purposes only.
-        It is not a medical diagnosis and should not replace evaluation by a
-        qualified healthcare professional.
-      </p>
+        <p>GlucoVision • AI-assisted screening prototype</p>
+
+        <p className="disclaimer">
+          This tool is intended for screening support and research purposes
+          only. It is not a medical diagnosis and should not replace
+          evaluation by a qualified healthcare professional.
+        </p>
       </footer>
     </div>
   );
