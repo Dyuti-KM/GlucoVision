@@ -3,12 +3,48 @@ import "./App.css";
 
 function App() {
   const [selectedImage, setSelectedImage] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [result, setResult] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const handleImageChange = (event) => {
     const file = event.target.files[0];
 
     if (file) {
+      setSelectedFile(file);
       setSelectedImage(URL.createObjectURL(file));
+      setResult(null);
+      setError(null);
+    }
+  };
+
+  const handleAnalyze = async () => {
+    if (!selectedFile) return;
+
+    setIsLoading(true);
+    setError(null);
+    setResult(null);
+
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
+    try {
+      const response = await fetch("/api/predict", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error("Prediction failed");
+      }
+
+      const data = await response.json();
+      setResult(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -17,6 +53,7 @@ function App() {
       <header className="header">
         <div className="logo">
           <div className="logo-icon">G</div>
+
           <div>
             <h1>GlucoVision</h1>
             <p>AI-Powered Diabetic Retinopathy Screening</p>
@@ -27,6 +64,7 @@ function App() {
       <main className="main-content">
         <section className="hero">
           <h2>Diabetic Retinopathy Screening</h2>
+
           <p>
             Upload a retinal image and let GlucoVision analyze it using
             artificial intelligence.
@@ -46,7 +84,9 @@ function App() {
             ) : (
               <>
                 <div className="upload-icon">↑</div>
+
                 <h4>Choose a retinal image</h4>
+
                 <p>PNG, JPG or JPEG</p>
               </>
             )}
@@ -60,15 +100,63 @@ function App() {
           </label>
 
           {selectedImage && (
-            <button className="analyze-button">
-              Analyze Image
+            <button
+              className="analyze-button"
+              onClick={handleAnalyze}
+              disabled={isLoading}
+            >
+              {isLoading ? "Analyzing..." : "Analyze Image"}
             </button>
+          )}
+
+          {error && (
+            <p className="error-message">
+              Error: {error}
+            </p>
+          )}
+
+          {result && (
+            <section className="results-card">
+              <h3>Analysis Result</h3>
+
+              <h4>{result.prediction}</h4>
+
+              <p>
+                Confidence: {result.confidence.toFixed(2)}%
+              </p>
+
+              <h4>Class Probabilities</h4>
+
+              <ul>
+                {Object.entries(result.probabilities).map(
+                  ([className, probability]) => (
+                    <li key={className}>
+                      <span>{className}</span>
+                      <span>{probability.toFixed(2)}%</span>
+                    </li>
+                  )
+                )}
+              </ul>
+
+              {result.heatmap_path && (
+                <div className="heatmap-section">
+                  <h4>Grad-CAM Explanation</h4>
+
+                  <img
+                    src={`http://127.0.0.1:8000${result.heatmap_path}`}
+                    alt="Grad-CAM heatmap"
+                    className="heatmap-image"
+                  />
+                </div>
+              )}
+            </section>
           )}
         </section>
 
         <section className="info-section">
           <div className="info-card">
             <h3>AI Screening</h3>
+
             <p>
               Our AI model analyzes the retinal image and estimates the
               severity of diabetic retinopathy.
@@ -77,6 +165,7 @@ function App() {
 
           <div className="info-card">
             <h3>Explainable AI</h3>
+
             <p>
               Grad-CAM highlights the retinal regions that influenced the
               model's prediction.
@@ -85,6 +174,7 @@ function App() {
 
           <div className="info-card">
             <h3>Accessible</h3>
+
             <p>
               Designed with simple workflows suitable for healthcare
               screening in rural settings.
@@ -94,7 +184,12 @@ function App() {
       </main>
 
       <footer className="footer">
-        <p>GlucoVision • AI-assisted screening prototype</p>
+      <p>GlucoVision • AI-assisted screening prototype</p>
+      <p className="disclaimer">
+        This tool is intended for screening support and research purposes only.
+        It is not a medical diagnosis and should not replace evaluation by a
+        qualified healthcare professional.
+      </p>
       </footer>
     </div>
   );
